@@ -54,16 +54,16 @@ export function Loader() {
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
+    // any intent — click, wheel, swipe, a key (except Tab / modifiers) — skips leveling
     const skip = (e: Event) => {
-      if (e instanceof KeyboardEvent && !["Enter", " ", "Escape"].includes(e.key)) return;
+      if (e instanceof KeyboardEvent && ["Tab", "Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
       finish();
     };
-    window.addEventListener("pointerdown", skip);
-    window.addEventListener("keydown", skip);
+    const evs = ["pointerdown", "keydown", "wheel", "touchmove"] as const;
+    evs.forEach((ev) => window.addEventListener(ev, skip, { passive: true }));
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("pointerdown", skip);
-      window.removeEventListener("keydown", skip);
+      evs.forEach((ev) => window.removeEventListener(ev, skip));
     };
   }, [reduced]); // eslint-disable-line react-hooks/exhaustive-deps
 

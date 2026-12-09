@@ -248,21 +248,30 @@ function clipToRegion(pts: number[], sdf: Float32Array, w: number, h: number, li
 
 /* ───────────────────────── Main entry ───────────────────────── */
 
-export function generateTextToolpath(opts: ToolpathOptions): ToolpathResult {
-  const {
-    text,
-    fontFamily,
-    fontWeight = 900,
-    cellsTall = 64,
-    layers = 8,
-    lineWidth = 2.2,
-    infillPeriod = 11,
-    scale = 0.05,
-    layerCells = 1.1,
-    rtl = false,
-  } = opts;
+/** Rasterised glyph coverage, the only step that needs the DOM (canvas + loaded fonts). */
+export interface TextMask {
+  alpha: Float32Array;
+  w: number;
+  h: number;
+}
 
-  // 1 ── rasterise the text straight at grid resolution (1 px = 1 cell)
+export type MaskParams = Required<Omit<ToolpathOptions, "text" | "fontFamily" | "fontWeight" | "rtl">>;
+
+export function resolveParams(opts: ToolpathOptions): MaskParams {
+  return {
+    cellsTall: opts.cellsTall ?? 64,
+    layers: opts.layers ?? 8,
+    lineWidth: opts.lineWidth ?? 2.2,
+    infillPeriod: opts.infillPeriod ?? 11,
+    scale: opts.scale ?? 0.05,
+    layerCells: opts.layerCells ?? 1.1,
+  };
+}
+
+/** 1 ── rasterise the text straight at grid resolution (1 px = 1 cell). Main thread only. */
+export function rasterizeText(opts: ToolpathOptions): TextMask {
+  const { text, fontFamily, fontWeight = 900, rtl = false } = opts;
+  const { cellsTall, lineWidth } = resolveParams(opts);
   const fontPx = cellsTall * 1.36; // cap height ≈ 0.73 em for wide grotesks
   const font = `${fontWeight} ${fontPx}px ${fontFamily}`;
   const measure = document.createElement("canvas").getContext("2d")!;
@@ -282,13 +291,27 @@ export function generateTextToolpath(opts: ToolpathOptions): ToolpathResult {
   if (rtl) ctx.direction = "rtl";
   ctx.fillText(text, w / 2, h / 2 + fontPx * 0.04);
   const img = ctx.getImageData(0, 0, w, h).data;
+  const alpha = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) alpha[i] = img[i * 4 + 3] / 255;
+  return { alpha, w, h };
+}
+
+/** Convenience: full pipeline on the calling thread. */
+export function generateTextToolpath(opts: ToolpathOptions): ToolpathResult {
+  return toolpathFromMask(rasterizeText(opts), resolveParams(opts));
+}
+
+/**
+ * 2..4 ── pure computation (no DOM): runs inside the Web Worker.
+ */
+export function toolpathFromMask(mask: TextMask, params: MaskParams): ToolpathResult {
+  const { alpha, w, h } = mask;
+  const { layers, lineWidth, infillPeriod, scale, layerCells } = params;
 
   // 2 ── signed distance field (negative inside), sub-cell accurate thanks to AA alpha
   const inside = new Uint8Array(w * h);
   const outside = new Uint8Array(w * h);
-  const alpha = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) {
-    alpha[i] = img[i * 4 + 3] / 255;
     inside[i] = alpha[i] >= 0.5 ? 1 : 0;
     outside[i] = 1 - inside[i];
   }

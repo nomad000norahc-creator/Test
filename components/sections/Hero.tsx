@@ -14,7 +14,7 @@ import { GcodeResolve } from "@/components/ui/GcodeResolve";
 import { SlabButton } from "@/components/ui/SlabButton";
 import { scrollToId } from "@/components/providers/AppShell";
 import { BRAND_NAME, T } from "@/content/site";
-import { machine, scrollState, useMachine } from "@/lib/store";
+import { machine, useMachine } from "@/lib/store";
 
 /* ───────────── PEI build-plate texture (generated, no image request) ───────────── */
 let bedTex: THREE.Texture | null = null;
@@ -57,7 +57,22 @@ export function getBedTexture() {
   return bedTex;
 }
 
-function HeroScene({ playing, instant, spaghetti, onFailure }: { playing: boolean; instant: boolean; spaghetti: boolean; onFailure: (p: "start" | "recovered") => void }) {
+/* Scroll → print progress.
+ * The section is tall (≈260vh) with a sticky 100svh stage, so the first
+ * screenful of scrolling IS the print: 0 → 1 as the stage travels its track.
+ * A short automatic "intro" lays down the first perimeters after boot, so the
+ * page is never a blank bed — then scroll owns the Z axis. Scroll back = un-print. */
+const INTRO = 0.1;
+const INTRO_S = 1.8;
+
+function HeroScene({
+  section, readout, playing, instant, spaghetti, onFailure,
+}: {
+  section: React.RefObject<HTMLElement | null>;
+  readout: React.RefObject<HTMLElement | null>;
+  playing: boolean; instant: boolean; spaghetti: boolean;
+  onFailure: (p: "start" | "recovered") => void;
+}) {
   const { size, camera } = useThree();
   const quality = size.width < 700 ? "low" : "high";
   // fit the logo into ~86% of the visible width at the bed plane
@@ -68,10 +83,32 @@ function HeroScene({ playing, instant, spaghetti, onFailure }: { playing: boolea
     return Math.min(9, visH * (size.width / size.height) * 0.86);
   }, [size.width, size.height, camera]);
   const group = useRef<THREE.Group>(null);
-  useFrame(() => {
-    // as the hero scrolls away the bed tilts slightly toward the viewer
-    if (group.current) group.current.rotation.x = Math.min(0.35, scrollState.y / 2400);
+  const st = useRef({ intro: 0, scroll: 0 });
+
+  useFrame((_, dt) => {
+    const s = st.current;
+    if (playing) s.intro = Math.min(1, s.intro + Math.min(dt, 0.05) / INTRO_S);
+    const el = section.current;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      const track = Math.max(1, r.height - window.innerHeight);
+      s.scroll = THREE.MathUtils.clamp(-r.top / track, 0, 1);
+    }
+    if (group.current) {
+      // the bed slowly tilts toward the viewer while printing → layer height reads
+      const p = s.scroll;
+      group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, 0.06 + p * 0.3, 6, dt);
+      group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, (p - 0.5) * 0.1, 6, dt);
+    }
   });
+
+  const target = () => {
+    const s = st.current;
+    const intro = INTRO * (1 - Math.pow(1 - s.intro, 3));
+    // scroll only takes over once the intro has laid the first wall
+    return Math.max(intro, INTRO + s.scroll * (1 - INTRO) * (s.intro >= 1 ? 1 : s.intro));
+  };
+
   return (
     <group ref={group}>
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.004, 0]}>
@@ -81,11 +118,11 @@ function HeroScene({ playing, instant, spaghetti, onFailure }: { playing: boolea
       <PrintedText
         text={BRAND_NAME}
         fitWidth={fit}
-        duration={6.5}
-        playing={playing}
+        target={instant ? undefined : target}
         instant={instant}
         quality={quality}
         spaghetti={spaghetti}
+        readout={readout}
         onDone={() => machine.set({ heroPrinted: true })}
         onFailure={onFailure}
       />
@@ -101,6 +138,8 @@ export function Hero() {
   const t = T[lang];
   const [note, setNote] = useState<"" | "fail" | "ok">("");
   const [spaghetti, setSpaghetti] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const readout = useRef<HTMLSpanElement>(null);
 
   // easter egg: 1 in 20 visits (force with ?spaghetti=1)
   useEffect(() => {
@@ -109,7 +148,8 @@ export function Hero() {
   }, []);
 
   return (
-    <section id="top" className="hero" aria-labelledby="hero-title">
+    <section id="top" ref={section} className={`hero ${reduced ? "hero--static" : ""}`} aria-labelledby="hero-title">
+      <div className="hero__pin">
       <div className="hero__stage">
         {/* LCP: static SVG outline, drawn as a single extrusion line, replaced by WebGL */}
         <svg
@@ -128,6 +168,8 @@ export function Hero() {
           camera={{ position: [0, 5.4, 4.6], fov: 30, target: [0, 0, 0.15] }}
         >
           <HeroScene
+            section={section}
+            readout={readout}
             playing={booted && webglReady}
             instant={reduced}
             spaghetti={spaghetti && !reduced}
@@ -161,6 +203,10 @@ export function Hero() {
       <div className="hero__scrollcue mono" aria-hidden="true">
         <span>SCROLL = Z</span>
         <i />
+      </div>
+      <div className="hero__readout mono" aria-hidden="true">
+        <b /> <span ref={readout}>LAYER 0/8 · HOMING · 0%</span>
+      </div>
       </div>
     </section>
   );

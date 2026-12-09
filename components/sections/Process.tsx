@@ -168,16 +168,24 @@ export function Process() {
     const r = el.getBoundingClientRect();
     return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
   };
+  const domState = useRef({ p: -1, on: -1 });
   const stage = () => {
     if (reduced) return 3;
     const x = raw() * 3.4 - 0.2;
     const k = Math.floor(x), f = x - k;
     const eased = k + THREE.MathUtils.smoothstep(f, 0.25, 0.75);
     // side effect: drive the DOM filament line + active step (cheap, imperative)
-    const p = Math.min(1, Math.max(0, eased / 3));
-    if (lineRef.current) lineRef.current.style.transform = `scaleY(${p})`;
+    const p = Math.round(Math.min(1, Math.max(0, eased / 3)) * 1000) / 1000;
+    const on = Math.max(0, Math.min(4, Math.floor(eased + 0.5) + 1));
+    if (p !== domState.current.p && lineRef.current) {
+      lineRef.current.style.transform = `scaleY(${p})`;
+      domState.current.p = p;
+    }
     const items = stepsRef.current?.children;
-    if (items) for (let i = 0; i < items.length; i++) items[i].classList.toggle("is-on", eased >= i - 0.5);
+    if (items && on !== domState.current.on) {
+      for (let i = 0; i < items.length; i++) items[i].classList.toggle("is-on", i < on);
+      domState.current.on = on;
+    }
     return eased;
   };
 

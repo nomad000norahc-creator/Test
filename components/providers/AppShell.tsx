@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Lenis from "lenis";
+import { setLoop } from "@/lib/loop";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { machine, scrollState, useMachine } from "@/lib/store";
@@ -76,14 +77,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   // ── smooth scroll (disabled for reduced motion)
   useEffect(() => {
     if (reduced) return;
-    const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9, smoothWheel: true });
+    // lerp 0.12: smooth, but tight enough that the print never feels "behind" the wheel
+    const lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 0.9, smoothWheel: true });
     lenisInstance = lenis;
     lenis.on("scroll", ScrollTrigger.update);
-    const tick = (t: number) => lenis.raf(t * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    setLoop("scroll", (ms) => lenis.raf(ms));
     return () => {
-      gsap.ticker.remove(tick);
+      setLoop("scroll", null);
       lenis.destroy();
       lenisInstance = null;
     };
@@ -101,7 +101,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // ── scroll telemetry (rAF; never triggers React renders)
   useEffect(() => {
-    let raf = 0;
     let lastY = window.scrollY;
     const loop = () => {
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -114,10 +113,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       const st = machine.get();
       if (!st.complete && scrollState.progress > 0.995 && st.booted) machine.set({ complete: true });
       else if (st.complete && scrollState.progress < 0.97) machine.set({ complete: false });
-      raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    setLoop("after", loop);
+    return () => setLoop("after", null);
   }, []);
 
   useEffect(() => {

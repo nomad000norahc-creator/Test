@@ -94,13 +94,19 @@ export function NozzleCursor() {
           const age = now - b.t;
           ctx.strokeStyle = colorAt(age);
           ctx.lineWidth = 1.6 - Math.min(0.8, age);
-          if (age < 0.15) { ctx.shadowColor = "rgba(255,90,31,0.9)"; ctx.shadowBlur = 8; } else ctx.shadowBlur = 0;
+          if (age < 0.15) {
+            // cheap glow: wide translucent under-stroke instead of shadowBlur
+            const sw = ctx.strokeStyle, lw = ctx.lineWidth;
+            ctx.strokeStyle = "rgba(255,90,31,0.22)";
+            ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            ctx.strokeStyle = sw; ctx.lineWidth = lw;
+          }
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
         }
-        ctx.shadowBlur = 0;
         for (const bl of blobs) {
           const age = now - bl.t;
           const grow = Math.min(1, age / 0.18);

@@ -204,12 +204,13 @@ export function Materials() {
         // contact shadow
         ctx.save();
         ctx.translate(0, 6);
-        ctx.strokeStyle = "rgba(0,0,0,0.35)";
-        ctx.lineWidth = w + 2;
-        ctx.filter = "blur(4px)";
+        ctx.strokeStyle = "rgba(0,0,0,0.12)";
+        ctx.lineWidth = w + 9;
         strokePath(s.pts); ctx.stroke();
+        ctx.strokeStyle = "rgba(0,0,0,0.2)";
+        ctx.lineWidth = w + 3;
+        ctx.stroke();
         ctx.restore();
-        ctx.filter = "none";
         if (r === "translucent") {
           ctx.globalAlpha = 0.28; ctx.strokeStyle = c; ctx.lineWidth = w + 2; strokePath(s.pts); ctx.stroke();
           ctx.globalAlpha = 0.9; ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1;

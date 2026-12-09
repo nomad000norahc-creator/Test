@@ -5,8 +5,54 @@
  * are skipped by the renderer, so idle sections cost nothing per frame.
  */
 import { View, PerspectiveCamera } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { useMachine } from "@/lib/store";
+import { machine, useMachine } from "@/lib/store";
+
+/* ── Progressive warm-up ─────────────────────────────────────────────
+ * Entering a section used to stall for 100–200 ms: geometry build + shader
+ * compile on first sight. Once the hero is up and the page is idle, we mount
+ * every remaining view one at a time (top → bottom, one per idle slot), so by
+ * the time the user scrolls there everything is built and compiled. */
+const queue: { el: HTMLElement; wake: () => void }[] = [];
+let warmScheduled = false;
+
+function scheduleWarm() {
+  if (warmScheduled || typeof window === "undefined") return;
+  warmScheduled = true;
+  const idle = (fn: () => void) =>
+    typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200);
+  const next = () => {
+    queue.sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    const item = queue.shift();
+    if (!item) return;
+    item.wake();
+    window.setTimeout(() => idle(next), 350);
+  };
+  const start = () => window.setTimeout(() => idle(next), 2200);
+  const st = machine.get();
+  if (st.booted && st.webglReady) start();
+  else {
+    const unsub = machine.subscribe(() => {
+      const s = machine.get();
+      if (s.booted && s.webglReady) { unsub(); start(); }
+    });
+  }
+}
+
+/** Compiles the view's shaders off the critical path as soon as it mounts. */
+function Precompile() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      try { void gl.compileAsync(scene, camera); } catch { /* not fatal */ }
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [gl, scene, camera]);
+  return null;
+}
 
 export interface LazyViewProps {
   children: ReactNode;
@@ -34,7 +80,17 @@ export function LazyView({ children, className, style, ahead = 1, camera, lights
       { rootMargin: `${ahead * 100}% 0px ${ahead * 100}% 0px` },
     );
     io.observe(el);
-    return () => io.disconnect();
+    // phones keep pure lazy-loading (memory); desktops pre-warm in the background
+    let item: { el: HTMLElement; wake: () => void } | null = null;
+    if (!machine.get().coarsePointer) {
+      item = { el, wake: () => setNear(true) };
+      queue.push(item);
+      scheduleWarm();
+    }
+    return () => {
+      io.disconnect();
+      if (item) { const i = queue.indexOf(item); if (i >= 0) queue.splice(i, 1); }
+    };
   }, [ahead]);
 
   const cam = camera ?? { position: [0, 1.2, 3.2] as [number, number, number], fov: 35 };
@@ -53,6 +109,7 @@ export function LazyView({ children, className, style, ahead = 1, camera, lights
           />
           {lights && <StudioLights />}
           {children}
+          <Precompile />
         </View>
       )}
     </div>

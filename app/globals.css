@@ -116,8 +116,7 @@ html.print-complete .page { top: 1px; }
   position: fixed; top: 0; left: 0; right: 0; z-index: 50;
   display: flex; align-items: center; gap: 24px;
   padding: 14px var(--pad);
-  background: linear-gradient(to bottom, rgba(11, 11, 12, 0.85), rgba(11, 11, 12, 0));
-  backdrop-filter: blur(2px);
+  background: linear-gradient(to bottom, rgba(11, 11, 12, 0.92), rgba(11, 11, 12, 0));
 }
 .topbar__brand {
   display: inline-flex; align-items: center; gap: 10px;
@@ -193,7 +192,6 @@ html.print-complete .topbar__dot { background: #6d6a65; box-shadow: none; animat
 /* ─── Print reveal: [data-print] blocks are extruded bottom-up, layer by layer ─── */
 [data-print] {
   --p: 1;
-  --heat-on: 0;
   position: relative;
   clip-path: inset(calc((1 - var(--p)) * 100%) -40px -40px -40px);
 }
@@ -201,7 +199,7 @@ html.print-complete .topbar__dot { background: #6d6a65; box-shadow: none; animat
   content: ""; position: absolute; pointer-events: none; z-index: 3;
   inset-inline: -6px; top: calc((1 - var(--p)) * 100%); height: 2px;
   background: var(--hot); box-shadow: 0 0 14px 3px var(--hot-glow);
-  opacity: var(--heat-on);
+  display: none;
 }
 [data-print]::before {
   content: ""; position: absolute; pointer-events: none; z-index: 3;
@@ -209,10 +207,11 @@ html.print-complete .topbar__dot { background: #6d6a65; box-shadow: none; animat
   /* fresh layers: hot orange → cooled, with layer-line texture */
   background:
     repeating-linear-gradient(0deg, rgba(11, 11, 12, 0.35) 0 1px, transparent 1px 4px),
-    linear-gradient(to bottom, rgba(255, 90, 31, 0.95), rgba(255, 90, 31, 0));
-  mix-blend-mode: color;
-  opacity: var(--heat-on);
+    linear-gradient(to bottom, rgba(255, 90, 31, 0.38), rgba(255, 90, 31, 0));
+  display: none;
 }
+/* pseudo layers only exist while a block is mid-print (no idle compositing cost) */
+[data-print].is-hot::before, [data-print].is-hot::after { display: block; }
 /* reduced motion: finished prints, simple fade */
 .rm [data-print] { clip-path: none; opacity: 0; transition: opacity 0.6s ease; }
 .rm [data-print].is-in { opacity: 1; }
@@ -295,11 +294,21 @@ html.print-complete .topbar__dot { background: #6d6a65; box-shadow: none; animat
 .loader__skip { position: absolute; bottom: 28px; font-size: 11px; color: rgba(237, 232, 223, 0.35); margin: 0; }
 
 /* ─── 1 · Hero ─── */
-.hero {
-  position: relative; min-height: 100svh; display: grid;
-  grid-template-rows: minmax(300px, 1fr) auto;
-  padding: 88px var(--pad) 72px;
+/* tall track + sticky stage: the first ~1.6 screens of scrolling print the logo */
+.hero { position: relative; height: 260vh; height: 260svh; }
+.hero__pin {
+  position: sticky; top: 0; height: 100vh; height: 100svh; display: grid;
+  grid-template-rows: minmax(260px, 1fr) auto;
+  padding: 88px var(--pad) 72px; overflow: hidden;
 }
+.hero--static { height: auto; }
+.hero--static .hero__pin { position: relative; min-height: 100svh; height: auto; }
+.hero__readout {
+  position: absolute; bottom: 70px; inset-inline-start: var(--pad);
+  display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.16em; color: var(--bone-dim);
+  font-variant-numeric: tabular-nums;
+}
+.hero__readout b { width: 6px; height: 6px; border-radius: 50%; background: var(--hot); box-shadow: 0 0 8px var(--hot); animation: blink 1s steps(1) infinite; }
 .hero__stage { position: relative; min-height: 46vh; }
 .hero__view { position: absolute; inset: -40px calc(var(--pad) * -1) -30px; }
 .hero__static {
@@ -348,8 +357,8 @@ html.print-complete .topbar__dot { background: #6d6a65; box-shadow: none; animat
   position: fixed; right: 20px; bottom: 18px; z-index: 60;
   display: grid; gap: 8px; min-width: min(460px, calc(100vw - 40px));
   padding: 10px 14px 12px; border-radius: 8px;
-  background: rgba(11, 11, 12, 0.78); border: 1px solid rgba(237, 232, 223, 0.09);
-  backdrop-filter: blur(8px);
+  background: rgba(11, 11, 12, 0.92); border: 1px solid rgba(237, 232, 223, 0.09);
+  contain: layout paint style;
   opacity: 0; transform: translateY(10px); transition: opacity 0.5s, transform 0.5s var(--ease-out);
 }
 .hud.is-on { opacity: 1; transform: none; }
@@ -630,6 +639,10 @@ html.print-complete .footer__brand {
   .hud { min-width: 0; left: 12px; right: 12px; bottom: 10px; }
   .hud[data-lang="fa"] { left: 12px; right: 12px; }
   .hud__row { font-size: 9.5px; gap: 5px; overflow: hidden; }
+  /* the HUD already shows the layer; keep the hero clear above it */
+  .hero__readout, .hero__scrollcue { display: none; }
+  .hero__pin { grid-template-rows: minmax(170px, 1fr) auto; padding-bottom: 92px; }
+  .hero__ctas { gap: 12px; margin-top: 8px; }
 }
 @media (max-width: 520px) {
   .chip { padding: 7px 10px; font-size: 11px; }

@@ -6,7 +6,7 @@
  *
  * Drives two CSS custom properties consumed in globals.css:
  *   --p    0..1 printed fraction (quantised to layers)
- *   --heat-on  1 while the block is mid-print, else 0
+ *   .is-hot    while the block is mid-print (shows the hot line + fresh-layer glow)
  *
  * Also fires a "Z-hop" (lift → move → set down) when a section is entered.
  */
@@ -46,8 +46,11 @@ export function usePrintReveal(scope: RefObject<HTMLElement | null>, opts: { lay
         scrub: true,
         onUpdate(self) {
           const p = Math.ceil(self.progress * layers) / layers;
-          el.style.setProperty("--p", p.toFixed(3));
-          el.style.setProperty("--heat-on", p > 0 && p < 1 ? "1" : "0");
+          const ps = p.toFixed(3);
+          // quantized to layers: only write when a new layer is laid
+          if (el.dataset.p !== ps) { el.dataset.p = ps; el.style.setProperty("--p", ps); }
+          const hot = p > 0 && p < 1;
+          if (el.classList.contains("is-hot") !== hot) el.classList.toggle("is-hot", hot);
         },
         onRefresh(self) {
           const p = Math.ceil(self.progress * layers) / layers;

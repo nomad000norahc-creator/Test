@@ -5,10 +5,11 @@
  * a single GL context, one shader cache and one render loop.
  */
 import { Canvas, useFrame } from "@react-three/fiber";
-import { View } from "@react-three/drei";
+import { PerformanceMonitor, View } from "@react-three/drei";
+import { setLoop } from "@/lib/loop";
 import * as THREE from "three";
 import { machine } from "@/lib/store";
-import { useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 /** Clears the full canvas before the views draw (negative priority → runs first). */
 function FrameClear() {
@@ -27,21 +28,34 @@ function FrameClear() {
 }
 
 export default function SharedCanvas({ eventSource }: { eventSource: RefObject<HTMLElement | null> }) {
+  // adaptive resolution: start at ≤1.5× and step down if frames drop
+  const maxDpr = typeof window === "undefined" ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
+  const [dpr, setDpr] = useState(maxDpr);
+  useEffect(() => () => setLoop("render", null), []);
   return (
     <Canvas
       className="shared-canvas"
       eventSource={eventSource as RefObject<HTMLElement>}
       eventPrefix="client"
-      dpr={[1, 1.75]}
+      dpr={dpr}
+      frameloop="never"
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
       flat={false}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, advance }) => {
+        // R3F no longer runs its own rAF: the GSAP ticker (after Lenis) renders us
+        setLoop("render", (t) => advance(t));
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
         gl.outputColorSpace = THREE.SRGBColorSpace;
       }}
       style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 1 }}
     >
+      <PerformanceMonitor
+        bounds={() => [45, 58]}
+        flipflops={3}
+        onDecline={() => setDpr((d) => Math.max(1, +(d - 0.25).toFixed(2)))}
+        onIncline={() => setDpr((d) => Math.min(maxDpr, +(d + 0.25).toFixed(2)))}
+      />
       <FrameClear />
       <View.Port />
     </Canvas>
