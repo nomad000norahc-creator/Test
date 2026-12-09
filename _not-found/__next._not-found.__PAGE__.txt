@@ -1,0 +1,63 @@
+1:"$Sreact.fragment"
+3:"./_next/static/chunks/12zzghlqdi8c5.js"
+4:I[39756,["$3"],"default"]
+5:I[37457,["$3"],"default"]
+6:"./_next/static/chunks/2-ue40fbvxqhl.js"
+7:I[22016,["$3","$6"],""]
+2b:"ViewportBoundary"
+2c:I[97367,["$3"],"$2b"]
+2d:"MetadataBoundary"
+2e:I[97367,["$3"],"$2d"]
+2f:"$Sreact.suspense"
+:HL["./_next/static/chunks/2ep1rgrd38mry.css","style"]
+2:["$","style",null,{"children":".loader{display:none!important}"}]
+9:X
+c:X
+c:C
+d:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"nf","children":[["$","div",null,{"className":"bed-grid","aria-hidden":"true"}],["$","svg",null,{"className":"nf__print","viewBox":"0 0 420 300","role":"img","aria-label":"A failed 3D print with shifted layers","children":[[["$","rect","0",{"x":135,"y":270,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"0ms"}}],["$","rect","1",{"x":135,"y":261,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"45ms"}}],["$","rect","2",{"x":135,"y":252,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"90ms"}}],"$Le","$Lf","$L10","$L11","$L12","$L13","$L14","$L15","$L16","$L17","$L18","$L19","$L1a","$L1b","$L1c","$L1d","$L1e","$L1f","$L20"],"$L21","$L22","$L23"]}],"$L24","$L25","$L26","$L27"]}],["$L28"],"$L29"]}],"p":"$@2a","v":null,"s":"$9"}}]]
+a:[["children",{"s":"/_not-found","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/2ep1rgrd38mry.css","precedence":"next"}],["$","script","script-0",{"src":"./_next/static/chunks/12zzghlqdi8c5.js","async":true}]],["$","html",null,{"lang":"en","dir":"ltr","children":["$","body",null,{"children":[["$","noscript",null,{"children":"$2"}],["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}],"notFound":[["$","main",null,{"className":"nf","children":[["$","div",null,{"className":"bed-grid","aria-hidden":"true"}],["$","svg",null,{"className":"nf__print","viewBox":"0 0 420 300","role":"img","aria-label":"A failed 3D print with shifted layers","children":[[["$","rect","0",{"x":135,"y":270,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"0ms"}}],["$","rect","1",{"x":135,"y":261,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"45ms"}}],["$","rect","2",{"x":135,"y":252,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"90ms"}}],["$","rect","3",{"x":135,"y":243,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"135ms"}}],["$","rect","4",{"x":135,"y":234,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"180ms"}}],["$","rect","5",{"x":135,"y":225,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"225ms"}}],["$","rect","6",{"x":135,"y":216,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"270ms"}}],["$","rect","7",{"x":135,"y":207,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"315ms"}}],["$","rect","8",{"x":135,"y":198,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"360ms"}}],["$","rect","9",{"x":181,"y":189,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"405ms"}}],["$","rect","10",{"x":181,"y":180,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"450ms"}}],["$","rect","11",{"x":181,"y":171,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"495ms"}}],["$","rect","12",{"x":181,"y":162,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"540ms"}}],["$","rect","13",{"x":181,"y":153,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"585ms"}}],["$","rect","14",{"x":181,"y":144,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"630ms"}}],["$","rect","15",{"x":206,"y":135,"width":144,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"675ms"}}],["$","rect","16",{"x":209,"y":126,"width":138,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"720ms"}}],["$","rect","17",{"x":212,"y":117,"width":132,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"765ms"}}],["$","rect","18",{"x":215,"y":108,"width":126,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"810ms"}}],["$","rect","19",{"x":218,"y":99,"width":120,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"855ms"}}],["$","rect","20",{"x":221,"y":90,"width":114,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"900ms"}}],["$","rect","21",{"x":224,"y":81,"width":108,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"945ms"}}]],["$","path",null,{"className":"nf__spaghetti","d":"M300 70 C 330 40, 360 90, 330 110 S 280 150, 320 170 S 380 160, 360 200 S 300 240, 340 262"}],["$","g",null,{"className":"nf__nozzle","transform":"translate(320 18)","children":[["$","rect",null,{"x":"-14","y":"0","width":"28","height":"18","rx":"2","fill":"#8d9096"}],["$","rect",null,{"x":"-6","y":"18","width":"12","height":"7","fill":"#c9a04a"}],["$","path",null,{"d":"M-5 25h10l-3 8h-4z","fill":"#e0a85a"}],["$","circle",null,{"cx":"0","cy":"35","r":"3","fill":"#FF5A1F"}]]}],["$","line",null,{"x1":"20","y1":"279","x2":"400","y2":"279","stroke":"rgba(237,232,223,.25)"}]]}],["$","p",null,{"className":"mono nf__code","children":"ERROR 404 · Z 4.4mm · LAYER 9/22"}],["$","h1",null,{"className":"display nf__title","children":"Layer shift detected."}],["$","p",null,{"className":"nf__text","children":"The page you were looking for skipped a few steps. Let's re-home the axes."}],["$","$L7",null,{"href":"/","className":"slab slab--hot","children":[["$","span",null,{"className":"slab__top","children":"G28 · Back home"}],["$","span",null,{"className":"slab__edge","aria-hidden":"true"}],["$","span",null,{"className":"slab__shadow","aria-hidden":"true"}]]}]]}],[]]}]]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L2c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0B0B0C"}]]}],["$","$L2e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$2f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"[BRAND NAME] — Premium 3D Printing Studio"}],["$","meta","1",{"name":"description","content":"We turn ideas into objects. FDM & resin printing, 3D modeling, rapid prototyping and batch production. Upload your STL and get a price in 60 seconds."}],"$L30","$L31","$L32","$L33","$L34","$L35","$L36"]}]}],null]}],null]}],"p":"$@37","v":null,"s":"$9"}},"u":"$@38","b":"UAsu-grKwtBT9GtUXsG10"}
+39:I[97367,["$3"],"OutletBoundary"]
+e:["$","rect","3",{"x":135,"y":243,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"135ms"}}]
+f:["$","rect","4",{"x":135,"y":234,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"180ms"}}]
+10:["$","rect","5",{"x":135,"y":225,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"225ms"}}]
+11:["$","rect","6",{"x":135,"y":216,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"270ms"}}]
+12:["$","rect","7",{"x":135,"y":207,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"315ms"}}]
+13:["$","rect","8",{"x":135,"y":198,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"360ms"}}]
+14:["$","rect","9",{"x":181,"y":189,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"405ms"}}]
+15:["$","rect","10",{"x":181,"y":180,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"450ms"}}]
+16:["$","rect","11",{"x":181,"y":171,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"495ms"}}]
+17:["$","rect","12",{"x":181,"y":162,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"540ms"}}]
+18:["$","rect","13",{"x":181,"y":153,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"585ms"}}]
+19:["$","rect","14",{"x":181,"y":144,"width":150,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"630ms"}}]
+1a:["$","rect","15",{"x":206,"y":135,"width":144,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"675ms"}}]
+1b:["$","rect","16",{"x":209,"y":126,"width":138,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"720ms"}}]
+1c:["$","rect","17",{"x":212,"y":117,"width":132,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"765ms"}}]
+1d:["$","rect","18",{"x":215,"y":108,"width":126,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"810ms"}}]
+1e:["$","rect","19",{"x":218,"y":99,"width":120,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"855ms"}}]
+1f:["$","rect","20",{"x":221,"y":90,"width":114,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"900ms"}}]
+20:["$","rect","21",{"x":224,"y":81,"width":108,"height":7.2,"rx":3.6,"className":"nf__layer","style":{"animationDelay":"945ms"}}]
+21:["$","path",null,{"className":"nf__spaghetti","d":"M300 70 C 330 40, 360 90, 330 110 S 280 150, 320 170 S 380 160, 360 200 S 300 240, 340 262"}]
+22:["$","g",null,{"className":"nf__nozzle","transform":"translate(320 18)","children":[["$","rect",null,{"x":"-14","y":"0","width":"28","height":"18","rx":"2","fill":"#8d9096"}],["$","rect",null,{"x":"-6","y":"18","width":"12","height":"7","fill":"#c9a04a"}],["$","path",null,{"d":"M-5 25h10l-3 8h-4z","fill":"#e0a85a"}],["$","circle",null,{"cx":"0","cy":"35","r":"3","fill":"#FF5A1F"}]]}]
+23:["$","line",null,{"x1":"20","y1":"279","x2":"400","y2":"279","stroke":"rgba(237,232,223,.25)"}]
+24:["$","p",null,{"className":"mono nf__code","children":"ERROR 404 · Z 4.4mm · LAYER 9/22"}]
+25:["$","h1",null,{"className":"display nf__title","children":"Layer shift detected."}]
+26:["$","p",null,{"className":"nf__text","children":"The page you were looking for skipped a few steps. Let's re-home the axes."}]
+27:["$","$L7",null,{"href":"/","className":"slab slab--hot","children":[["$","span",null,{"className":"slab__top","children":"G28 · Back home"}],["$","span",null,{"className":"slab__edge","aria-hidden":"true"}],["$","span",null,{"className":"slab__shadow","aria-hidden":"true"}]]}]
+28:["$","script","script-0",{"src":"./_next/static/chunks/2-ue40fbvxqhl.js","async":true}]
+29:["$","$L39",null,{"children":["$","$2f",null,{"name":"Next.MetadataOutlet","children":"$@3a"}]}]
+30:["$","meta","2",{"name":"claude:search","content":"An animated homepage for a 3D printing studio where the website itself is 3D printed live as you scroll. A glowing nozzle prints the logo, a print-progress readout replaces the scrollbar and the cursor is a hot nozzle. Visitors can X-ray sliced parts, unwind filament spools, spin a build plate gallery, print their own word in 3D and preview an STL file being sliced."}]
+31:["$","meta","3",{"property":"og:title","content":"[BRAND NAME] — Layer by Layer"}]
+32:["$","meta","4",{"property":"og:description","content":"A website that 3D-prints itself as you scroll."}]
+33:["$","meta","5",{"property":"og:type","content":"website"}]
+34:["$","meta","6",{"name":"twitter:card","content":"summary"}]
+35:["$","meta","7",{"name":"twitter:title","content":"[BRAND NAME] — Layer by Layer"}]
+36:["$","meta","8",{"name":"twitter:description","content":"A website that 3D-prints itself as you scroll."}]
+9:300
+3a:null
+38:true
+9:C
+b:"$undefined"
+8:"$undefined"
+37:"$undefined"
+2a:"$undefined"
