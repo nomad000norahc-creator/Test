@@ -10,6 +10,10 @@ export const metadata: Metadata = {
   title: `${BRAND_NAME} — Premium 3D Printing Studio`,
   description:
     "We turn ideas into objects. FDM & resin printing, 3D modeling, rapid prototyping and batch production. Upload your STL and get a price in 60 seconds.",
+  other: {
+    "claude:search":
+      "An animated homepage for a 3D printing studio where the website itself is 3D printed live as you scroll. A glowing nozzle prints the logo, a print-progress readout replaces the scrollbar and the cursor is a hot nozzle. Visitors can X-ray sliced parts, unwind filament spools, spin a build plate gallery, print their own word in 3D and preview an STL file being sliced.",
+  },
   openGraph: {
     title: `${BRAND_NAME} — Layer by Layer`,
     description: "A website that 3D-prints itself as you scroll.",

@@ -46,7 +46,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     apply();
     rm.addEventListener("change", apply);
     cp.addEventListener("change", apply);
-    const saved = localStorage.getItem("lang");
+    let saved: string | null = null;
+    try { saved = localStorage.getItem("lang"); } catch { /* storage unavailable (sandboxed frame) */ }
     if (saved === "fa" || saved === "en") machine.set({ lang: saved });
     else if (new URLSearchParams(location.search).get("lang") === "fa") machine.set({ lang: "fa" });
     // late font swaps change layout → re-measure scroll triggers
@@ -68,7 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
-    localStorage.setItem("lang", lang);
+    try { localStorage.setItem("lang", lang); } catch { /* ignore */ }
     ScrollTrigger.refresh();
   }, [lang]);
 
