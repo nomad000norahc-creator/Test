@@ -95,7 +95,7 @@ export function createExtrusionMaterial(opts: {
     uInfill: { value: new THREE.Color(opts.infill ?? "#CFC8BC") },
     uLayerFreq: { value: Math.PI / opts.layerHeight },
   };
-  const mat = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.0, color: "#ffffff" });
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.0, color: "#ffffff" });
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -140,9 +140,8 @@ export function createExtrusionMaterial(opts: {
          if (vT > uProgress) discard;
          float heat = heatOf();
          vec3 cold = mix(uCold, uInfill, step(0.5, vKind) * step(vKind, 1.5));
-         // micro layer-line sheen: tiny ridges catch grazing light
-         float ridge = 0.94 + 0.06 * abs(sin(vWorldPos.y * uLayerFreq * 6.0));
-         diffuseColor.rgb = mix(cold * ridge, uHot, heat * 0.85);`,
+         // layer lines come from the real bead geometry; no procedural noise
+         diffuseColor.rgb = mix(cold, uHot, heat * 0.85);`,
       )
       .replace(
         "#include <emissivemap_fragment>",
@@ -152,6 +151,6 @@ export function createExtrusionMaterial(opts: {
       );
   };
   mat.userData.uniforms = uniforms;
-  mat.customProgramCacheKey = () => "extrusion-v2";
+  mat.customProgramCacheKey = () => "extrusion-v3";
   return mat as THREE.MeshStandardMaterial & { userData: { uniforms: ExtrusionUniforms } };
 }

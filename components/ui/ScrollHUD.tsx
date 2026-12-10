@@ -1,7 +1,8 @@
 "use client";
 /**
- * Scroll HUD — replaces the scrollbar with a print-progress readout.
- *   LAYER 142 / 600 · Z 28.4mm · 0.2mm · PLA · ETA 00:41
+ * Scroll HUD — a quiet print-progress readout that appears while scrolling
+ * and fades out ~1.4 s after the page comes to rest:
+ *   LAYER 142 / 600 · Z 28.4mm · PLA · ETA 00:41
  * Updated imperatively each frame (no React renders). The bar is draggable to
  * scrub the job. In FA mode the panel mirrors to the bottom-left.
  */
@@ -23,6 +24,8 @@ export function ScrollHUD() {
   const barRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const dragRef = useRef(false);
   const complete = useMachine((s) => s.complete);
   const material = useMachine((s) => s.hudMaterial);
   const lang = useMachine((s) => s.lang);
@@ -31,8 +34,17 @@ export function ScrollHUD() {
   useEffect(() => {
     let raf = 0;
     let shown = -1;
+    let lastMove = -1e9;
+    let active = false;
     const loop = () => {
       const p = scrollState.progress;
+      const now = performance.now();
+      if (Math.abs(scrollState.velocity) > 0.5) lastMove = now;
+      const want = now - lastMove < 1400 || machine.get().complete || dragRef.current;
+      if (want !== active && rootRef.current) {
+        active = want;
+        rootRef.current.classList.toggle("is-active", want);
+      }
       const layer = Math.round(p * TOTAL_LAYERS);
       if (layer !== shown) {
         shown = layer;
@@ -63,9 +75,9 @@ export function ScrollHUD() {
       if (lenisInstance) lenisInstance.scrollTo(f * max, { immediate: dragging });
       else window.scrollTo({ top: f * max });
     };
-    const down = (e: PointerEvent) => { dragging = true; bar.setPointerCapture(e.pointerId); seek(e.clientX); };
+    const down = (e: PointerEvent) => { dragging = dragRef.current = true; bar.setPointerCapture(e.pointerId); seek(e.clientX); };
     const move = (e: PointerEvent) => dragging && seek(e.clientX);
-    const up = () => (dragging = false);
+    const up = () => { dragging = dragRef.current = false; };
     bar.addEventListener("pointerdown", down);
     bar.addEventListener("pointermove", move);
     bar.addEventListener("pointerup", up);
@@ -80,6 +92,9 @@ export function ScrollHUD() {
 
   return (
     <aside
+      ref={rootRef}
+      onPointerEnter={() => rootRef.current?.classList.add("is-hover")}
+      onPointerLeave={() => rootRef.current?.classList.remove("is-hover")}
       className={`hud ${complete ? "is-complete" : ""} ${booted ? "is-on" : ""}`}
       aria-label="Print progress"
       dir="ltr"
@@ -93,8 +108,6 @@ export function ScrollHUD() {
             <span>LAYER <b ref={layerRef}>000</b> / {TOTAL_LAYERS}</span>
             <i>·</i>
             <span>Z <b ref={zRef}>0.0</b>mm</span>
-            <i>·</i>
-            <span>{LAYER_H}mm</span>
             <i>·</i>
             <span className="hud__mat">{material}</span>
             <i>·</i>

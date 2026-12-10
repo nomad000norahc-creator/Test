@@ -191,7 +191,7 @@ export function Process() {
 
   return (
     <section id="process" ref={ref} className="section process" aria-labelledby="process-title">
-      <div className="process__sticky" data-zhop>
+      <div className="process__sticky">
         <div className="process__col">
           <header className="section__head">
             <p className="kicker mono" data-print>{t.processKicker}</p>

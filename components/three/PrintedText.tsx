@@ -22,7 +22,6 @@ import { Nozzle } from "./Nozzle";
 import { machineAudio } from "@/lib/audio";
 
 export const DISPLAY_FONT = '"Unbounded Variable", "Vazirmatn Variable", system-ui, sans-serif';
-const KIND_NAMES = ["WALL", "INFILL", "SKIN"];
 
 export interface PrintedTextProps {
   text: string;
@@ -191,13 +190,14 @@ export function PrintedText({
     if (finished && !s.done) { s.done = true; onDone?.(); }
     if (!finished && s.done) s.done = false;
 
-    // ── 4. live readout
+    // ── 4. live readout (scroll cue → layer counter → done)
     if (readout?.current) {
       const pi = floorIndex(a.pathT0, s.p);
-      const layer = s.p <= 0 ? 0 : a.pathLayer[pi] + 1;
       const label = finished
-        ? `LAYER ${a.layers}/${a.layers} · DONE · 100%`
-        : `LAYER ${layer}/${a.layers} · ${s.fail === 1 ? "FAULT" : KIND_NAMES[a.pathKind[pi]] ?? "WALL"} · ${Math.round(s.p * 100)}%`;
+        ? "Printed · scroll on"
+        : goal < 0.12
+          ? "Scroll to print"
+          : `Layer ${a.pathLayer[pi] + 1} of ${a.layers} · ${["wall", "infill", "skin"][a.pathKind[pi]] ?? "wall"}`;
       if (label !== s.lastText) { readout.current.textContent = label; s.lastText = label; }
     }
 

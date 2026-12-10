@@ -14,7 +14,6 @@ import * as THREE from "three";
 import { LazyView, StudioLights } from "@/components/canvas/LazyView";
 import { getShape } from "@/components/three/objects";
 import { createSliceMaterial } from "@/components/three/sliceMaterial";
-import { getBedTexture } from "@/components/sections/Hero";
 import { GALLERY, T, type GalleryPrint } from "@/content/site";
 import { machine, useMachine } from "@/lib/store";
 import { usePrintReveal } from "@/lib/usePrintReveal";
@@ -22,11 +21,41 @@ import { lenisInstance } from "@/components/providers/AppShell";
 
 const PLATE_R = 1.6;
 
+/* ───────── textured PEI spring-steel sheet (generated, no image request) ───────── */
+let peiTex: THREE.Texture | null = null;
+function getPeiTexture() {
+  if (peiTex) return peiTex;
+  const s = 512;
+  const c = document.createElement("canvas");
+  c.width = c.height = s;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#7c6a48";
+  g.fillRect(0, 0, s, s);
+  // powder-coat grain: dense light/dark speckle
+  const img = g.getImageData(0, 0, s, s);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (Math.random() - 0.5) * 26;
+    img.data[i] += n; img.data[i + 1] += n * 0.9; img.data[i + 2] += n * 0.7;
+  }
+  g.putImageData(img, 0, 0);
+  // faint printed alignment grid
+  g.strokeStyle = "rgba(20,16,10,0.18)";
+  g.lineWidth = 1;
+  for (let i = 0; i <= s; i += s / 10) {
+    g.beginPath(); g.moveTo(i, 0); g.lineTo(i, s); g.stroke();
+    g.beginPath(); g.moveTo(0, i); g.lineTo(s, i); g.stroke();
+  }
+  peiTex = new THREE.CanvasTexture(c);
+  peiTex.colorSpace = THREE.SRGBColorSpace;
+  peiTex.anisotropy = 4;
+  return peiTex;
+}
+
 /* ───────── flexible plate: vertex-bend shader on a standard material ───────── */
 function usePlateMaterial() {
   return useMemo(() => {
     const uniforms = { uBend: { value: 0 }, uDir: { value: new THREE.Vector2(1, 0) } };
-    const m = new THREE.MeshStandardMaterial({ color: "#9a8a66", roughness: 0.6, metalness: 0.2, map: getBedTexture() });
+    const m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.62, metalness: 0.35, map: getPeiTexture() });
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms);
       sh.vertexShader = sh.vertexShader
@@ -118,8 +147,8 @@ function PlateScene({ progress, picked, hovered, onPick, onHover }: {
         </mesh>
         {/* plate rim */}
         <mesh rotation-x={-Math.PI / 2} position={[0, -0.01, 0]}>
-          <ringGeometry args={[PLATE_R, PLATE_R + 0.025, 96]} />
-          <meshBasicMaterial color="#FF5A1F" transparent opacity={0.5} />
+          <ringGeometry args={[PLATE_R, PLATE_R + 0.03, 96]} />
+          <meshStandardMaterial color="#3a3836" metalness={0.8} roughness={0.35} />
         </mesh>
         {GALLERY.map((p, i) => (
           <PrintOnPlate
@@ -226,7 +255,7 @@ export function Gallery() {
 
   return (
     <section id="gallery" ref={ref} className="section gallery" aria-labelledby="gallery-title">
-      <div className="gallery__sticky" data-zhop>
+      <div className="gallery__sticky">
         <header className="section__head gallery__head">
           <p className="kicker mono" data-print>{t.galleryKicker}</p>
           <h2 id="gallery-title" className="display h2" data-print>{t.galleryTitle}</h2>

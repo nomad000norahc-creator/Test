@@ -267,7 +267,7 @@ export function Materials() {
       style={{ ["--accent" as string]: active.color }}
     >
       <canvas ref={canvasRef} className="materials__canvas" aria-hidden="true" />
-      <div data-zhop className="materials__inner">
+      <div className="materials__inner">
         <header className="section__head">
           <p className="kicker mono" data-print>{t.materialsKicker}</p>
           <h2 id="materials-title" className="display h2" data-print>{t.materialsTitle}</h2>

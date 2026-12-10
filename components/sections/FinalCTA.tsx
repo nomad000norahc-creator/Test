@@ -102,7 +102,7 @@ export function FinalCTA() {
 
   return (
     <section id="quote" ref={ref} className={`section final ${complete ? "is-complete" : ""}`} aria-labelledby="final-title">
-      <div data-zhop>
+      <div>
         <header className="section__head">
           <p className="kicker mono" data-print>{t.finalKicker}</p>
           <h2 id="final-title" className="display h2 final__title" data-print>{t.finalTitle}</h2>

@@ -1,7 +1,7 @@
 # Layer by Layer: a homepage that 3D-prints itself
 
 An animated homepage for a premium 3D printing studio (`[BRAND NAME]`). The visitor isn't browsing a site. They're watching a print job.
-**Scroll position = Z height.** The scrollbar is replaced by a print-progress HUD, the cursor is a hot nozzle, and the page ends when the print finishes.
+**Scroll position = Z height.** The hero logo prints as you scroll, a quiet print-progress HUD appears while you move, the cursor leaves a cooling filament trail, and the page ends when the print finishes. Everything else stays calm: native scrollbar and cursor, one-shot reveals, no effect for its own sake.
 
 ```bash
 npm install
@@ -9,7 +9,7 @@ npm run dev        # http://localhost:3000
 npm run build && npm start
 ```
 
-Useful URL flags: `?spaghetti=1` forces the 1-in-20 failure easter egg, and `?lang=fa` starts in Persian (RTL).
+Useful URL flags: `?spaghetti=1` shows the (opt-in) spaghetti-failure easter egg, and `?lang=fa` starts in Persian (RTL).
 Any unknown path (e.g. `/nope`) shows the 404 page, *"Layer shift detected."*
 
 ## Replace the placeholders
@@ -51,7 +51,7 @@ components/
 lib/
   toolpath.ts           a tiny real slicer for text: SDF walls, gyroid infill, ±45° skins
   stl.ts                STL parser (binary + ASCII), planar slicer, price estimate
-  usePrintReveal.ts     scrubbed layer-by-layer reveal + Z-hop for DOM blocks
+  usePrintReveal.ts     one-shot rise-in for DOM blocks (never left half-drawn)
   audio.ts              Web Audio machine sounds (fan hum, stepper ticks, completion beep)
   store.ts              tiny global store (useSyncExternalStore)
 ```

@@ -1,14 +1,12 @@
 "use client";
 /**
- * Types a G-code line, then "resolves" it into the real sentence:
- *   G1 X120 Y45 E2.4  →  We turn ideas into objects.
- * The settled prefix is real text (shaping-safe for Persian); the tail scrambles
- * through machine glyphs. Newly settled characters glow hot and cool down.
- * Screen readers get the final sentence immediately (visually-hidden copy).
+ * Hero headline.
+ * The sentence is real, readable text from the first paint (it is the LCP
+ * element); each word rises out of a mask once the machine has booted.
+ * Above it, a small decorative G-code line types itself — the "machine" is
+ * speaking, but it never stands between the visitor and the message.
  */
-import { useEffect, useState } from "react";
-
-const GLYPHS = "G0123456789XYZEF.-;";
+import { Fragment, useEffect, useState } from "react";
 
 export function GcodeResolve({
   gcode,
@@ -25,66 +23,40 @@ export function GcodeResolve({
   as?: "p" | "h2" | "span";
   className?: string;
 }) {
-  const [phase, setPhase] = useState<"idle" | "type" | "resolve" | "done">(instant ? "done" : "idle");
-  const [typed, setTyped] = useState(0);
-  const [settled, setSettled] = useState(0);
-  const [noise, setNoise] = useState("");
+  const [typed, setTyped] = useState(instant ? gcode.length : 0);
 
   useEffect(() => {
-    if (instant) { setPhase("done"); return; }
+    if (instant) { setTyped(gcode.length); return; }
     if (!start) return;
-    setPhase("type");
     setTyped(0);
-    setSettled(0);
-  }, [start, instant, text]);
+    let n = 0;
+    const id = window.setInterval(() => {
+      n++;
+      setTyped(n);
+      if (n >= gcode.length) window.clearInterval(id);
+    }, 32);
+    return () => window.clearInterval(id);
+  }, [start, instant, gcode]);
 
-  useEffect(() => {
-    if (phase === "type") {
-      if (typed < gcode.length) {
-        const id = setTimeout(() => setTyped((n) => n + 1), 38);
-        return () => clearTimeout(id);
-      }
-      const id = setTimeout(() => setPhase("resolve"), 450);
-      return () => clearTimeout(id);
-    }
-    if (phase === "resolve") {
-      if (settled >= text.length) { setPhase("done"); return; }
-      const id = setTimeout(() => {
-        setSettled((n) => Math.min(text.length, n + 1));
-        const tail = Math.min(5, text.length - settled - 1);
-        let s = "";
-        for (let i = 0; i < Math.max(0, tail); i++) s += GLYPHS[(Math.random() * GLYPHS.length) | 0];
-        setNoise(s);
-      }, 28);
-      return () => clearTimeout(id);
-    }
-  }, [phase, typed, settled, gcode.length, text.length]);
-
-  let content;
-  if (phase === "done") content = <span className="gres__final">{text}</span>;
-  else if (phase === "idle") content = <span className="gres__ghost">{" "}</span>;
-  else if (phase === "type")
-    content = (
-      <span className="gres__code mono">
-        {gcode.slice(0, typed)}
-        <span className="gres__caret" />
-      </span>
-    );
-  else {
-    const hotFrom = Math.max(0, settled - 4);
-    content = (
-      <>
-        <span className="gres__final">{text.slice(0, hotFrom)}</span>
-        <span className="gres__hot">{text.slice(hotFrom, settled)}</span>
-        <span className="gres__code mono">{noise}</span>
-      </>
-    );
-  }
+  const words = text.split(" ");
+  const live = start || instant;
 
   return (
-    <Tag className={`gres ${className ?? ""}`}>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{content}</span>
-    </Tag>
+    <>
+      <p className="gres__gcode mono" aria-hidden="true">
+        <span>{gcode.slice(0, typed)}</span>
+        <i className={typed >= gcode.length ? "is-idle" : ""} />
+      </p>
+      <Tag className={`gres ${live ? "is-live" : ""} ${instant ? "is-instant" : ""} ${className ?? ""}`}>
+        {words.map((w, i) => (
+          <Fragment key={i}>
+            <span className="gres__w">
+              <span style={{ transitionDelay: `${120 + i * 70}ms` }}>{w}</span>
+            </span>
+            {i < words.length - 1 ? " " : null}
+          </Fragment>
+        ))}
+      </Tag>
+    </>
   );
 }

@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (reduced) return;
     // lerp 0.12: smooth, but tight enough that the print never feels "behind" the wheel
-    const lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 0.9, smoothWheel: true });
+    const lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1, smoothWheel: true });
     lenisInstance = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     setLoop("scroll", (ms) => lenis.raf(ms));

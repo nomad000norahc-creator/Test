@@ -84,7 +84,7 @@ export function Services() {
   const t = T[lang];
   return (
     <section id="services" ref={ref} className="section services" aria-labelledby="services-title">
-      <div data-zhop>
+      <div>
         <header className="section__head">
           <p className="kicker mono" data-print>{t.servicesKicker}</p>
           <h2 id="services-title" className="display h2" data-print>{t.servicesTitle}</h2>

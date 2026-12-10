@@ -6,6 +6,8 @@
  */
 import { View, PerspectiveCamera } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { machine, useMachine } from "@/lib/store";
 
@@ -38,6 +40,32 @@ function scheduleWarm() {
       if (s.booted && s.webglReady) { unsub(); start(); }
     });
   }
+}
+
+/* ── Studio reflections ──────────────────────────────────────────────
+ * Without an environment map, metals render as flat black and plastics look
+ * like clay. One procedural studio (RoomEnvironment → PMREM, no download) is
+ * baked once and shared by every view's scene. */
+let envTex: THREE.Texture | null = null;
+function getEnv(gl: THREE.WebGLRenderer) {
+  if (envTex) return envTex;
+  const pmrem = new THREE.PMREMGenerator(gl);
+  const room = new RoomEnvironment();
+  envTex = pmrem.fromScene(room, 0.04).texture;
+  room.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
+  pmrem.dispose();
+  return envTex;
+}
+
+function StudioEnvironment({ intensity = 0.45 }: { intensity?: number }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  useEffect(() => {
+    scene.environment = getEnv(gl);
+    scene.environmentIntensity = intensity;
+    return () => { scene.environment = null; };
+  }, [gl, scene, intensity]);
+  return null;
 }
 
 /** Compiles the view's shaders off the critical path as soon as it mounts. */
@@ -108,6 +136,7 @@ export function LazyView({ children, className, style, ahead = 1, camera, lights
             onUpdate={(c) => c.lookAt(...(cam.target ?? [0, 0.4, 0]))}
           />
           {lights && <StudioLights />}
+          <StudioEnvironment />
           {children}
           <Precompile />
         </View>

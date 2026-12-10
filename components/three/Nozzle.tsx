@@ -37,8 +37,8 @@ export const Nozzle = forwardRef<THREE.Group, { size?: number; heat?: number; li
   const mats = useMemo(() => {
     const tip = new THREE.MeshStandardMaterial({ color: "#c58b3a", metalness: 0.9, roughness: 0.25, emissive: "#FF5A1F" });
     return {
-      block: new THREE.MeshStandardMaterial({ color: "#8d9096", metalness: 0.75, roughness: 0.35 }),
-      sink: new THREE.MeshStandardMaterial({ color: "#2b2d31", metalness: 0.6, roughness: 0.5 }),
+      block: new THREE.MeshStandardMaterial({ color: "#c3c7cc", metalness: 0.8, roughness: 0.32 }),
+      sink: new THREE.MeshStandardMaterial({ color: "#7d838b", metalness: 0.85, roughness: 0.3 }),
       brass: new THREE.MeshStandardMaterial({ color: "#c9a04a", metalness: 0.95, roughness: 0.22 }),
       tip,
     };

@@ -113,7 +113,7 @@ function HeroScene({
     <group ref={group}>
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.004, 0]}>
         <planeGeometry args={[fit * 1.5, fit * 1.5]} />
-        <meshStandardMaterial map={getBedTexture()} transparent roughness={0.85} depthWrite={false} />
+        <meshBasicMaterial map={getBedTexture()} color="#a6a6a6" toneMapped={false} transparent depthWrite={false} />
       </mesh>
       <PrintedText
         text={BRAND_NAME}
@@ -141,10 +141,10 @@ export function Hero() {
   const section = useRef<HTMLElement>(null);
   const readout = useRef<HTMLSpanElement>(null);
 
-  // easter egg: 1 in 20 visits (force with ?spaghetti=1)
+  // easter egg, opt-in only (?spaghetti=1): a random "failed print" on a
+  // studio's homepage reads as a bug, not a joke
   useEffect(() => {
-    const force = new URLSearchParams(location.search).get("spaghetti") === "1";
-    setSpaghetti(force || Math.random() < 0.05);
+    setSpaghetti(new URLSearchParams(location.search).get("spaghetti") === "1");
   }, []);
 
   return (
@@ -201,11 +201,8 @@ export function Hero() {
         </div>
       </div>
       <div className="hero__scrollcue mono" aria-hidden="true">
-        <span>SCROLL = Z</span>
         <i />
-      </div>
-      <div className="hero__readout mono" aria-hidden="true">
-        <b /> <span ref={readout}>LAYER 0/8 · HOMING · 0%</span>
+        <span ref={readout}>Scroll to print</span>
       </div>
       </div>
     </section>

@@ -3,6 +3,7 @@
  * 0 · LOADER — "Bed leveling"
  * A probe taps a 3×3 mesh (ripple + Z readout per point), then the nozzle heats
  * 25 °C → 215 °C and the print starts. ≤ 2.5 s total, skippable by click / key.
+ * Shown once per browser session: returning visitors go straight to the page.
  */
 import { useEffect, useRef, useState } from "react";
 import { machine, useMachine } from "@/lib/store";
@@ -36,7 +37,9 @@ export function Loader() {
   };
 
   useEffect(() => {
-    if (reduced) { machine.set({ booted: true }); setGone(true); return; }
+    let seen = false;
+    try { seen = sessionStorage.getItem("leveled") === "1"; sessionStorage.setItem("leveled", "1"); } catch { /* private mode */ }
+    if (reduced || seen) { machine.set({ booted: true }); setGone(true); return; }
     window.scrollTo(0, 0);
     let raf = 0;
     const t0 = performance.now();

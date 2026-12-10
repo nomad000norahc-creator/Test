@@ -5,7 +5,7 @@
  * real toolpath and the nozzle prints it in < 4 s. The finished part stands up
  * and turntables; then: "Want this for real? Get a quote."
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { LazyView } from "@/components/canvas/LazyView";
@@ -29,7 +29,7 @@ function WordScene({ word, onDone, instant }: { word: string; onDone: () => void
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.004, 0]}>
         <planeGeometry args={[fit * 1.6, fit * 1.6]} />
-        <meshStandardMaterial map={getBedTexture()} transparent roughness={0.85} depthWrite={false} />
+        <meshBasicMaterial map={getBedTexture()} color="#a6a6a6" toneMapped={false} transparent depthWrite={false} />
       </mesh>
       {word && (
         <PrintedText
@@ -58,6 +58,21 @@ export function PrintYourWord() {
   const [word, setWord] = useState("");
   const [status, setStatus] = useState<"idle" | "printing" | "done">("idle");
 
+  // an empty bed looks broken: the first time the section comes into view the
+  // machine prints a sample word on its own, inviting the visitor to try theirs
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      setWord((w) => w || (lang === "fa" ? "سلام" : "Hello"));
+      setStatus((st) => (st === "idle" ? "printing" : st));
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [lang]);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const w = value.trim().slice(0, MAX_LEN);
@@ -69,7 +84,7 @@ export function PrintYourWord() {
 
   return (
     <section id="print-your-word" ref={ref} className="section word" aria-labelledby="word-title">
-      <div data-zhop className="word__inner">
+      <div className="word__inner">
         <header className="section__head word__head">
           <p className="kicker mono" data-print>{t.wordKicker}</p>
           <h2 id="word-title" className="display h2" data-print>{t.wordTitle}</h2>

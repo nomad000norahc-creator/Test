@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "We turn ideas into objects. FDM & resin printing, 3D modeling, rapid prototyping and batch production. Upload your STL and get a price in 60 seconds.",
   other: {
     "claude:search":
-      "An animated homepage for a 3D printing studio where the website itself is 3D printed live as you scroll. A glowing nozzle prints the logo, a print-progress readout replaces the scrollbar and the cursor is a hot nozzle. Visitors can X-ray sliced parts, unwind filament spools, spin a build plate gallery, print their own word in 3D and preview an STL file being sliced.",
+      "An animated homepage for a 3D printing studio where the website itself is 3D printed live as you scroll. A glowing nozzle prints the logo as you scroll, a print-progress readout tracks the page and the cursor leaves a cooling filament trail. Visitors can X-ray sliced parts, unwind filament spools, spin a build plate gallery, print their own word in 3D and preview an STL file being sliced.",
   },
   openGraph: {
     title: `${BRAND_NAME} — Layer by Layer`,
@@ -29,7 +29,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" dir="ltr">
+    <html lang="en" dir="ltr" suppressHydrationWarning>
+      <head>
+        {/* returning visitors (same session) skip the bed-leveling intro — set before first paint */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("leveled")==="1")document.documentElement.classList.add("no-loader")}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <noscript>
           <style>{`.loader{display:none!important}`}</style>
