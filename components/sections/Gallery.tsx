@@ -93,7 +93,7 @@ function PrintOnPlate({
     g.position.y = THREE.MathUtils.damp(g.position.y, targetY, lifted ? 5 : 10, dt);
     const s = THREE.MathUtils.damp(g.scale.x, hovered || lifted ? 0.5 : 0.44, 10, dt);
     g.scale.setScalar(s);
-    if (lifted) g.rotation.y += dt * 2.2;
+    if (lifted) g.rotation.y += dt * 0.7; // slow turntable while presented
   });
   return (
     <group position={[Math.cos(angle) * r, 0, Math.sin(angle) * r]}>
@@ -208,7 +208,7 @@ function CaseStudy({ p, onClose }: { p: GalleryPrint; onClose: () => void }) {
           <PerspectiveCamera makeDefault position={[1.4, 1.1, 1.8]} fov={35} />
           <StudioLights />
           <mesh geometry={getShape(p.shape)} material={mat} position={[0, -0.45, 0]} />
-          {orbitEl && <OrbitControls domElement={orbitEl} enablePan={false} minDistance={1.2} maxDistance={4} autoRotate autoRotateSpeed={1.2} target={[0, 0, 0]} />}
+          {orbitEl && <OrbitControls domElement={orbitEl} enablePan={false} minDistance={1.2} maxDistance={4} autoRotate autoRotateSpeed={0.6} target={[0, 0, 0]} />}
         </View>
         <p className="case__hint mono" aria-hidden="true">DRAG TO ORBIT</p>
       </div>

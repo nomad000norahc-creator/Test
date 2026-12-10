@@ -153,7 +153,7 @@ export function FinalCTA() {
                   camera={{ position: [0, 1.0, 2.1], fov: 34, target: [0, 0.4, 0] }}
                   label={`Slicing preview of ${name}`}
                 >
-                  <SlicedObject key={start} geometry={info.geometry} color="#EDE8DF" progress={progress} layers={120} spin={0.3} />
+                  <SlicedObject key={start} geometry={info.geometry} color="#EDE8DF" progress={progress} layers={120} spin={0.22} />
                 </LazyView>
                 <SlicePreview info={info} start={start} />
                 <dl className="drop__stats mono">

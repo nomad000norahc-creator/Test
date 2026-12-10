@@ -140,7 +140,7 @@ function MorphScene({ stage }: { stage: () => number }) {
     wireM.uniforms.uLo.value = b0; wireM.uniforms.uHi.value = b1;
     solid.userData.u.uSlLo.value = c0; solid.userData.u.uSlHi.value = c1;
     solid.userData.u.uSoLo.value = d0; solid.userData.u.uSoHi.value = d1;
-    if (grp.current) grp.current.rotation.y += dt * 0.25;
+    if (grp.current) grp.current.rotation.y += dt * 0.18;
   });
 
   return (

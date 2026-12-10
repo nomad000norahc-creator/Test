@@ -43,7 +43,17 @@ export default function SharedCanvas({ eventSource }: { eventSource: RefObject<H
       flat={false}
       onCreated={({ gl, advance }) => {
         // R3F no longer runs its own rAF: the GSAP ticker (after Lenis) renders us
-        setLoop("render", (t) => advance(t));
+        // R3F's advance() takes a timestamp in SECONDS. We feed it a virtual clock
+        // whose step is clamped, so a background tab or a long task can never
+        // make the scenes jump forward.
+        let last = performance.now();
+        let virt = 0;
+        setLoop("render", (nowMs) => {
+          const step = Math.min(Math.max(nowMs - last, 0), 100) / 1000;
+          last = nowMs;
+          virt += step;
+          advance(virt);
+        });
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
         gl.outputColorSpace = THREE.SRGBColorSpace;

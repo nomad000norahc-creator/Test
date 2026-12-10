@@ -61,7 +61,7 @@ function ServiceCard({ s, index }: { s: Service; index: number }) {
           infill={s.infill}
           progress={progress}
           xray={xray}
-          spin={0.25}
+          spin={0.2}
           roughness={s.id === "sla" ? 0.15 : 0.55}
           metalness={s.id === "sla" ? 0.1 : 0.02}
         />
